@@ -4,6 +4,9 @@
 
 [![CI](https://github.com/hammy229/caddie-coach/actions/workflows/ci.yml/badge.svg)](https://github.com/hammy229/caddie-coach/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Hackathon: Amazon Alexa+ Build, Ship, Shape 2026](https://img.shields.io/badge/hackathon-Amazon%20Alexa%2B%20Build%2C%20Ship%2C%20Shape%202026-orange.svg)](https://devpost.com/software/caddie-coach)
+
+> **Hackathon project:** built for the Amazon Alexa+ "Build, Ship, Shape" Hackathon 2026 (Alexa+ track, AWS Builder and Open Source challenges). Submitted Oct 23, 2026. [Devpost entry](https://devpost.com/software/caddie-coach)
 
 **Links:** [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](infra/README.md) · [Hackathon write-up](docs/DEVPOST_SUBMISSION.md) · [OAuth library: alexa-mcp-oauth](https://github.com/hammy229/alexa-mcp-oauth) · [Arham Doshi](https://arhamdoshi.dev) · [LinkedIn](https://linkedin.com/in/arhamdoshi)
 
