@@ -1,6 +1,6 @@
 import { bagModel, type ClubModel } from "./dispersion.js";
 import { normalCdf, round1 } from "./stats.js";
-import { clubName, type Club, type Risk, type Shot } from "./types.js";
+import { CLUBS, clubName, type Club, type Risk, type Shot } from "./types.js";
 
 export type Wind = "none" | "head" | "tail" | "left_to_right" | "right_to_left";
 export type Trouble = "none" | "short" | "long";
@@ -24,9 +24,23 @@ export interface ClubOption {
   source: ClubModel["source"];
 }
 
+/**
+ * How sure the caddie is.
+ * clear: one club is clearly best on the player's own numbers.
+ * close_call: the top two clubs score within CLOSE_CALL_MARGIN, so a tiebreak picked one.
+ * thin_data: the pick leans on a typical yardage chart, not the player's shots.
+ */
+export type Confidence = "clear" | "close_call" | "thin_data";
+
+/** Score gap (in on-target probability) under which two clubs count as a close call. */
+export const CLOSE_CALL_MARGIN = 0.08;
+
 export interface Recommendation {
   playsLikeYards: number;
   club: Club;
+  confidence: Confidence;
+  /** The other club in a close call. */
+  between?: Club;
   probOnTarget: number;
   /** Signed aim offset in yards: negative = aim left of target, positive = aim right. */
   aimYards: number;
@@ -73,7 +87,8 @@ export function recommendClub(shots: Shot[], c: Conditions, risk: Risk): Recomme
   });
 
   options.sort((a, b) => b.score - a.score);
-  const best = options[0]!;
+  const decision = decide(options, trouble);
+  const best = decision.pick;
   const model = bagModel(shots).find((m) => m.club === best.club)!;
 
   const drift = crosswindDrift(c, target);
@@ -93,6 +108,18 @@ export function recommendClub(shots: Shot[], c: Conditions, risk: Risk): Recomme
       `You tend to miss ${Math.round(Math.abs(model.meanLateral))} yards ${model.meanLateral > 0 ? "right" : "left"} with it.`,
     );
   }
+  if (decision.confidence === "close_call") {
+    const other = decision.other!;
+    const why =
+      trouble === "short"
+        ? "With trouble short, take the longer one"
+        : trouble === "long"
+          ? "With trouble long, take the shorter one"
+          : "Most amateur misses come up short, so take the longer one";
+    reasons.push(
+      `It's a close call between the ${clubName(best.club)} and the ${clubName(other.club)}. ${why} and make a smooth swing.`,
+    );
+  }
   if (trouble !== "none") {
     reasons.push(
       `With trouble ${trouble} and ${risk === "aggressive" ? "an" : "a"} ${risk} game plan, there's about a ${Math.round(best.probInTrouble * 100)}% chance of finding it.`,
@@ -102,9 +129,34 @@ export function recommendClub(shots: Shot[], c: Conditions, risk: Risk): Recomme
   return {
     playsLikeYards: target,
     club: best.club,
+    confidence: decision.confidence,
+    ...(decision.other ? { between: decision.other.club } : {}),
     probOnTarget: round1(best.probOnTarget * 100) / 100,
     aimYards,
-    alternatives: options.slice(1, 3),
+    alternatives: options.filter((o) => o !== best).slice(0, 2),
     reasons,
   };
+}
+
+const isLonger = (a: Club, b: Club): boolean => CLUBS.indexOf(a) < CLUBS.indexOf(b);
+
+/**
+ * Act when one club clearly wins; say so when it doesn't.
+ * In a close call between two neighboring clubs the player has real numbers for, break the tie the way a
+ * caddie would: away from the trouble, or one club longer when there is none.
+ */
+export function decide(
+  ranked: ClubOption[],
+  trouble: Trouble,
+): { pick: ClubOption; confidence: Confidence; other?: ClubOption } {
+  const [top, next] = ranked as [ClubOption, ClubOption | undefined];
+  if (top.source === "default") return { pick: top, confidence: "thin_data" };
+  const neighbors = next !== undefined && Math.abs(CLUBS.indexOf(top.club) - CLUBS.indexOf(next.club)) === 1;
+  if (!next || !neighbors || next.source === "default" || top.score - next.score >= CLOSE_CALL_MARGIN) {
+    return { pick: top, confidence: "clear" };
+  }
+  const longer = isLonger(top.club, next.club) ? top : next;
+  const shorter = longer === top ? next : top;
+  const pick = trouble === "long" ? shorter : longer;
+  return { pick, confidence: "close_call", other: pick === top ? next : top };
 }
