@@ -115,6 +115,8 @@ describe("parseUtterance: demo script phrases", () => {
 
   it("reads the game profile", () => {
     expect(tool("what's my handicap").tool).toBe("get_game_profile");
+    expect(tool("how good are your calls").tool).toBe("get_game_profile");
+    expect(tool("how accurate are you").tool).toBe("get_game_profile");
   });
 
   it("changes risk tolerance mid-round", () => {

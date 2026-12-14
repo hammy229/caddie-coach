@@ -1,4 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { calibrate, describeCalibration } from "../domain/calibration.js";
 import { bagModel } from "../domain/dispersion.js";
 import { handicapIndex, scoringAverage } from "../domain/handicap.js";
 import { FAULT_LABEL } from "../domain/patterns.js";
@@ -13,8 +14,8 @@ export function registerGetGameProfile(server: McpServer, ctx: ToolContext): voi
       title: "Get game profile",
       description:
         "Describe what the caddie has learned about the golfer: their real carry distance and miss direction for each club, " +
-        "their most common swing faults, rounds played and current risk tolerance. " +
-        "Use for 'how far do I hit my 7 iron', 'what's my miss', 'what do you know about my game'.",
+        "their most common swing faults, rounds played, current risk tolerance, and how accurate the caddie's own odds have been. " +
+        "Use for 'how far do I hit my 7 iron', 'what's my miss', 'what do you know about my game', 'how good are your calls'.",
       inputSchema: {},
     },
     async () => {
@@ -62,7 +63,12 @@ export function registerGetGameProfile(server: McpServer, ctx: ToolContext): voi
         parts.push(`Career strokes gained versus the benchmark: ${bits.join(", ")}.`);
       }
 
+      const calibration = calibrate(state.shots);
+      const calibrationLine = describeCalibration(calibration);
+      if (calibrationLine) parts.push(calibrationLine);
+
       return result(parts.join(" "), {
+        calibration,
         handicapIndex: handicap?.index ?? null,
         scoringAverage: avgScore,
         strokesGained: sg,

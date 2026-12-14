@@ -163,6 +163,22 @@ describe("MCP endpoint over Streamable HTTP", () => {
     await later.close();
   });
 
+  it("reports how accurate the caddie's odds have been", async () => {
+    const c = await connect("calibrated");
+    for (let i = 0; i < 14; i++) {
+      await c.callTool({
+        name: "log_shot",
+        arguments: { club: "7i", target_yards: 165, carry_yards: 165 + ((i % 5) - 2) * 3 },
+      });
+    }
+    const profile = await c.callTool({ name: "get_game_profile", arguments: {} });
+    const s = profile.structuredContent as { calibration: { shots: number; skill: number } };
+    expect(s.calibration.shots).toBe(11);
+    expect(s.calibration.skill).toBeGreaterThan(0);
+    expect(text(profile)).toContain("more accurate than a stock yardage chart");
+    await c.close();
+  });
+
   it("keeps players isolated", async () => {
     const c = await connect("someone-else");
     const res = await c.callTool({ name: "analyze_swing", arguments: {} });

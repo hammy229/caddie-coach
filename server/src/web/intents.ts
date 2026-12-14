@@ -146,7 +146,7 @@ export function parseUtterance(raw: string, ctx: IntentContext = {}): Intent {
     return { kind: "tool", tool: "log_putt", args };
   }
 
-  if (/\b(handicap|profile|my distances|how far do i hit|my numbers|strokes gained|my game)\b/.test(text)) {
+  if (/\b(handicap|profile|my distances|how far do i hit|my numbers|strokes gained|my game|your (calls|odds)|how accurate are you)\b/.test(text)) {
     return { kind: "tool", tool: "get_game_profile", args: {} };
   }
 
