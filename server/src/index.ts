@@ -106,11 +106,17 @@ export function createApp(deps: AppDeps): Express {
   return app;
 }
 
+/** The app as configured by the environment, with the same safety check for every host. */
+export function appFromEnv(env: NodeJS.ProcessEnv = process.env): { app: Express; oauth?: OAuthConfig } {
+  const oauth = oauthConfigFromEnv(env);
+  assertSafeAuth(oauth, env);
+  return { app: createApp({ store: createStore(env), narrator: createNarrator(env), oauth }), oauth };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT ?? 3000);
-  const oauth = oauthConfigFromEnv();
-  assertSafeAuth(oauth, process.env);
-  createApp({ store: createStore(), narrator: createNarrator(), oauth }).listen(port, () => {
+  const { app, oauth } = appFromEnv();
+  app.listen(port, () => {
     console.log(`Caddie Coach MCP server: http://localhost:${port}/mcp`);
     console.log(`Swing capture page:     http://localhost:${port}/capture`);
     if (!oauth) console.log(`Alexa+ simulator:       http://localhost:${port}/alexa`);
