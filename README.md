@@ -30,9 +30,11 @@
 
 | Claim | Measured | How it is checked |
 |---|---|---|
-| The whole product works end to end | 145 tests in 15 files pass, including contract tests that drive the real HTTP server with the MCP SDK client | `npm test` in `server/`, and CI on every push |
+| The whole product works end to end | 162 tests in 16 files pass, including contract tests that drive the real HTTP server with the MCP SDK client | `npm test` in `server/`, and CI on every push |
 | It does more than answer questions | 10 MCP tools and 3 MCP App cards: club advice, hole plans, shot logging, putting, swing analysis, practice plans, round reports, and a game profile | [Tools](#tools) below |
 | Advice is personal, not a generic chart | Club choice uses your own carry and miss from your last 20 full swings per club | `server/src/domain`, with unit tests for the dispersion model and caddie engine |
+| The caddie knows when it is guessing | Each pick is marked clear, close call, or thin data. Close calls between neighboring clubs get a caddie's tiebreak: away from trouble, or one club longer | `decide()` in `server/src/domain/recommend.ts` and its tests |
+| Its odds are checked, not assumed | A walk-forward backtest scores every logged swing using only earlier shots and compares the Brier score with a stock yardage chart on the same shots | `server/src/domain/calibration.ts`; `get_game_profile` reads the result aloud after 10 scored shots |
 | Swing coaching works without uploading video | Pose runs in the browser and only 6 body keypoints per frame reach the server | Swing analyzer tests on synthetic good, over-the-top, early-extension, and rushed swings |
 | It deploys with one command | Lambda container behind an HTTPS Function URL, DynamoDB, and Bedrock, from `sam build && sam deploy` | [`infra/template.yaml`](infra/template.yaml) |
 | Its account linking became a library | The OAuth 2.1 server was extracted as [alexa-mcp-oauth](https://github.com/hammy229/alexa-mcp-oauth) | That repo's checklist tests |
@@ -79,12 +81,12 @@ Most golf apps hand you a generic club chart. Real golfers miss in personal ways
 | `set_risk_tolerance` | Safe, normal or aggressive. Changes how club advice weighs trouble |
 | `log_shot` | Records club, target, carry and lateral miss; returns pattern insights |
 | `log_putt` | Records a putt and reports putting strokes gained |
-| `recommend_club` | Picks a club and aim point from your own dispersion and the conditions |
+| `recommend_club` | Picks a club and aim point from your own dispersion and the conditions, and says when it is a close call |
 | `plan_hole` | A shot-by-shot game plan for a hole from your distances and risk |
 | `practice_plan` | Builds a practice session from your faults and weakest strokes-gained category |
 | `analyze_swing` | Coaches your latest captured swing and compares it with earlier swings |
 | `end_round` | Ends the round and returns the report and spoken recap |
-| `get_game_profile` | Your distances, misses, swing faults, strokes gained and handicap index |
+| `get_game_profile` | Your distances, misses, swing faults, strokes gained, handicap index, and how accurate the caddie's odds have been |
 
 ## Tech stack
 
@@ -184,7 +186,7 @@ npm run lint     # type check
 npm test
 ```
 
-145 tests: the OAuth server (PKCE, refresh, redirect and client checks), the simulated host's intent mapper, the stats helpers, dispersion model, caddie engine, strokes-gained baselines, practice-plan and hole-strategy engines, handicap index, pattern detector and swing analyzer (on synthetic pose data for good, over-the-top, early-extension and rushed swings), the narrator and spoken recap, the round report, and end-to-end contract tests that drive the real HTTP server with the MCP SDK client. CI runs the type check and tests on every push.
+162 tests: the OAuth server (PKCE, refresh, redirect and client checks), the simulated host's intent mapper, the stats helpers, dispersion model, caddie engine and its close-call tiebreak, the walk-forward calibration backtest, strokes-gained baselines, practice-plan and hole-strategy engines, handicap index, pattern detector and swing analyzer (on synthetic pose data for good, over-the-top, early-extension and rushed swings), the narrator and spoken recap, the round report, and end-to-end contract tests that drive the real HTTP server with the MCP SDK client. CI runs the type check and tests on every push.
 
 ## Limitations and next steps
 
