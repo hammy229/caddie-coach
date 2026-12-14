@@ -8,11 +8,11 @@
 
 > **Hackathon project:** built for the Amazon Alexa+ "Build, Ship, Shape" Hackathon 2026 (Alexa+ track, AWS Builder and Open Source challenges). Submitted Oct 23, 2026. [Devpost entry](https://devpost.com/software/caddie-coach)
 
-**Links:** [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](infra/README.md) · [Hackathon write-up](docs/DEVPOST_SUBMISSION.md) · [OAuth library: alexa-mcp-oauth](https://github.com/hammy229/alexa-mcp-oauth) · [Arham Doshi](https://arhamdoshi.dev) · [LinkedIn](https://linkedin.com/in/arhamdoshi)
+**Links:** [Live demo](https://caddie-coach-eight.vercel.app/alexa) · [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](infra/README.md) · [Hackathon write-up](docs/DEVPOST_SUBMISSION.md) · [OAuth library: alexa-mcp-oauth](https://github.com/hammy229/alexa-mcp-oauth) · [Arham Doshi](https://arhamdoshi.dev) · [LinkedIn](https://linkedin.com/in/arhamdoshi)
 
 ![Caddie Coach: "A caddie that learns how you actually play", next to a conversation where it picks a 6-iron for 150 yards into the wind](docs/screenshots/home-hero.png)
 
-**Demo video coming soon.**
+**[Try the live demo](https://caddie-coach-eight.vercel.app/alexa)**: the simulated Alexa+ host running against the real MCP server on Vercel. Click **Load an earlier round**, then the requests below. Each browser gets its own golfer; demo data lives in memory and resets when the server sleeps.
 
 > "Alexa, start a round at Butler Park. I'm feeling aggressive today."
 > "Alexa, 150 to the pin into a 10 mile an hour wind, water long. What should I hit?"
