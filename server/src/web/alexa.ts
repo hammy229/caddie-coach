@@ -127,7 +127,7 @@ export const ALEXA_HTML = `<!doctype html>
   var params = new URLSearchParams(location.search);
   var user = params.get("user");
   try { user = user || localStorage.getItem("caddie-user"); } catch (e) {}
-  user = user || "demo-user";
+  user = user || "golfer-" + Math.random().toString(36).slice(2, 8);
   var rpcId = 0, tools = {}, ctx = {}, cards = {}, pending = null, muted = false;
   var frame = document.getElementById("frame"), screen = document.getElementById("screen");
 

@@ -39,7 +39,7 @@ export const CAPTURE_HTML = `<!doctype html>
 import { FilesetResolver, PoseLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
 const params = new URLSearchParams(location.search);
-const userId = params.get("user") || localStorage.getItem("caddie-user") || "demo-user";
+const userId = params.get("user") || localStorage.getItem("caddie-user") || "golfer-" + Math.random().toString(36).slice(2, 8);
 try { localStorage.setItem("caddie-user", userId); } catch {}
 
 function golferHeaders() {
